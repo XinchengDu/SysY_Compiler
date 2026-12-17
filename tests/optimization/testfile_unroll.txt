@@ -1,0 +1,28 @@
+int sample[40];
+
+int main() {
+    int n = get_int();
+    int seed = get_int();
+    int a = seed, b = 1, i = 0;
+    while (i < n) {
+        int old = a;
+        a = b;
+        b = old + b;
+        sample[i] = a;
+        i = i + 1;
+    }
+    printf("%d %d %d\n", i, a, b);
+    int h = 0;
+    while (i != 0) {
+        i = i - 1;
+        h = h * 3 + sample[i];
+    }
+    printf("%d\n", h);
+    i = 0;
+    while (i < 1000) {
+        seed = seed * 3 + i;
+        i = i + 1;
+    }
+    printf("%d\n", seed);
+    return 0;
+}

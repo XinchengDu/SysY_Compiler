@@ -1,0 +1,35 @@
+int seed = 4;
+int calls;
+
+int fib(int n) {
+    if (n < 2) { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+
+int touch(int n) {
+    calls = calls + 1;
+    return n + calls;
+}
+
+int main() {
+    int n = get_int();
+    int a = seed, b = 9, i = 0;
+    while (i < n) {
+        int old = a;
+        a = b;
+        b = old;
+        i = i + 1;
+        if (i == 2) { continue; }
+        if (i > 6) { break; }
+    }
+    printf("%d %d %d\n", a, b, fib(8));
+    int sum = 0;
+    i = 4;
+    while (i > 0) {
+        if (i % 2 == 0) { sum = sum + touch(i); }
+        else { sum = sum + n; }
+        i = i - 1;
+    }
+    printf("%d %d\n", sum, calls);
+    return 0;
+}

@@ -7,14 +7,14 @@ import java.util.List;
 public class IrInstruction extends IrValue{
 
     public enum Op {
-        ADD, SUB, MUL,
+        ADD, SUB, MUL, AND, SHL, ASHR, LSHR,
         SDIV, UDIV, SREM, UREM, // 有（无）符号除，有（无）符号取模
         ALLOCA, LOAD, STORE,
         GEP,
-        ICMP,
+        ICMP, SELECT,
         ZEXT, TRUNC,
         CALL,
-        BR, RET
+        BR, RET, PHI
     }
 
     public enum Predicate {
@@ -54,8 +54,30 @@ public class IrInstruction extends IrValue{
         return Collections.unmodifiableList(operands);
     }
 
+    public void setOperand(int index, IrValue value) {
+        if (!operands.get(index).getType().equals(value.getType())) {
+            throw new IllegalArgumentException("替换前后的操作数类型必须一致");
+        }
+        operands.set(index, value);
+    }
+
     public List<IrBasicBlock> getTargets() {
         return Collections.unmodifiableList(targets);
+    }
+
+    void setTarget(int index, IrBasicBlock target) {
+        targets.set(index, target);
+    }
+
+    void removeIncoming(int index) {
+        operands.remove(index);
+        targets.remove(index);
+    }
+
+    void addIncoming(IrBasicBlock block, IrValue value) {
+        if (op != Op.PHI || !value.getType().equals(getType())) throw new IllegalArgumentException("phi 来源类型不匹配");
+        targets.add(block);
+        operands.add(value);
     }
 
     public IrFunction getCallee() {
@@ -93,6 +115,10 @@ public class IrInstruction extends IrValue{
             case ADD:
             case SUB:
             case MUL:
+            case AND:
+            case SHL:
+            case ASHR:
+            case LSHR:
             case SDIV:
             case UDIV:
             case SREM:
@@ -104,6 +130,13 @@ public class IrInstruction extends IrValue{
                 + ", " + operands.get(1).asOperand();
 
             // %p = alloca i32
+            case PHI:
+                List<String> incoming = new ArrayList<>();
+                for (int i = 0; i < operands.size(); i++) {
+                    incoming.add("[ " + operands.get(i).asOperand() + ", %" + targets.get(i).getName() + " ]");
+                }
+                return getName() + " = phi " + getType() + " " + String.join(", ", incoming);
+
             case ALLOCA:
                 return getName() + " = alloca "
                 + getType().getElementType();
@@ -133,6 +166,9 @@ public class IrInstruction extends IrValue{
                 + predicate.name().toLowerCase(java.util.Locale.ROOT)
                 + " " + typedOperand(operands.get(0))
                 + ", " + operands.get(1).asOperand();
+            case SELECT:
+                return getName() + " = select " + typedOperand(operands.get(0)) + ", "
+                        + typedOperand(operands.get(1)) + ", " + typedOperand(operands.get(2));
 
              /*
                 %t1 = zext i8 %c to i32 零扩展，将 char 转换成 int

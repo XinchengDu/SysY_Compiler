@@ -1,0 +1,40 @@
+int walk(int n, int a, int b, int c, int d, int e) {
+    if (n == 0) { return a + 2 * b + 3 * c + 4 * d + 5 * e; }
+    return walk(n - 1, b, c, d, e, a);
+}
+
+int keep_array(int a[], int n) {
+    if (n == 0) { return a[0]; }
+    int next[1];
+    next[0] = a[0] + 1;
+    return keep_array(next, n - 1);
+}
+
+int cost(int x) {
+    if (x == 0) { return 5; }
+    return 1 + cost(x - 1);
+}
+
+int repeated(int x, int n) {
+    int i = 0, sum = 0;
+    while (i < n) {
+        sum = sum + cost(x);
+        i = i + 1;
+    }
+    return sum;
+}
+
+int main() {
+    int n = get_int();
+    int x = get_int();
+    int a[4] = {2, 4, 6, 8};
+    printf("%d %d\n", walk(n, 1, 2, 3, 4, 5), keep_array(a, n));
+    printf("%d %d\n", repeated(x, n - 4), repeated(n, n));
+    int sum = 0, i = n - 1;
+    while (i >= 0) {
+        sum = sum + a[i] + i / 2 + i % 2;
+        i = i - 1;
+    }
+    printf("%d %d %d\n", sum, x / 2, x % 2);
+    return 0;
+}

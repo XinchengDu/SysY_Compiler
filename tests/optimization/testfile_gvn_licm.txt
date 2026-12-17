@@ -1,0 +1,85 @@
+int counter;
+
+int branch(int x, int y, int flag) {
+    if (flag) {
+        printf("L%d ", x * y + 1);
+    } else {
+        printf("R%d ", y * x - 1);
+    }
+    return x * y;
+}
+
+int sink(int x, int flag) {
+    int value = x * 17;
+    if (flag) {
+        return value;
+    }
+    return 0;
+}
+
+int nested(int x, int n) {
+    int i = 0, sum = 0;
+    while (i < n) {
+        int j = 0;
+        while (j < 2) {
+            sum = sum + x * 19 + i * 7 + j;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return sum;
+}
+
+int guarded(int x, int n) {
+    int i = 0, sum = 0;
+    while (i < n) {
+        if (x != 0) {
+            sum = sum + 100 / x;
+        }
+        i = i + 1;
+    }
+    return sum;
+}
+
+int shared(int a[], int b[]) {
+    int i = 0, sum = 0;
+    while (i < 3) {
+        sum = sum + a[0];
+        b[0] = b[0] + 1;
+        i = i + 1;
+    }
+    return sum;
+}
+
+int advance(int x) {
+    counter = counter + x;
+    return counter;
+}
+
+int exits(int n) {
+    int i = 0, sum = 0;
+    while (i < n) {
+        i = i + 1;
+        if (i == 2) {
+            continue;
+        }
+        if (i == 5) {
+            break;
+        }
+        sum = sum + advance(i) + counter;
+    }
+    return sum;
+}
+
+int main() {
+    int x = get_int();
+    int a[1] = {4};
+    printf("%d\n", branch(x, 5, 1));
+    printf("%d\n", branch(x, 5, 0));
+    printf("%d %d\n", sink(x, 0), sink(x, 1));
+    printf("%d %d\n", nested(x, 0), nested(x, 3));
+    printf("%d %d %d\n", guarded(0, 0), guarded(0, 2), guarded(4, 2));
+    printf("%d\n", shared(a, a));
+    printf("%d %d\n", exits(0), exits(8));
+    return 0;
+}

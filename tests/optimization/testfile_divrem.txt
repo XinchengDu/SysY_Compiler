@@ -1,0 +1,22 @@
+int main() {
+    int a = get_int();
+    int b = get_int();
+    int c = get_int();
+    int q = a / b;
+    int r = a % b;
+    printf("%d %d\n", q, r);
+
+    int s = b % c;
+    int product = a * c;
+    int t = b / c;
+    printf("%d %d %d\n", s, product, t);
+
+    int i = a;
+    int sum = 0;
+    while (i < b) {
+        sum = sum + c;
+        i = i + 1;
+    }
+    printf("%d %d\n", i, sum);
+    return 0;
+}

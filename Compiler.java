@@ -1,7 +1,7 @@
 import lexer.LexerAnalyzer;
 import lexer.Token;
 import lexer.TokenType;
-
+import mips.MipsGenerator;
 import parser.*;
 import semantic.*;
 
@@ -17,6 +17,7 @@ import java.util.List;
 
 import ir.IrGenerator;
 import ir.IrModule;
+import ir.IrOptimizer;
 
 public class Compiler {
     public static void main(String[] args) throws Exception {
@@ -89,11 +90,11 @@ public class Compiler {
                 }
             }
 
-            // 中间代码
+            // 代码生成
             if (errors.isEmpty()) {
                 IrGenerator irGenerator = new IrGenerator(root);
                 IrModule module = irGenerator.generate();
-                Files.writeString(Path.of("llvm_ir.txt"), module.toString(), StandardCharsets.UTF_8);
+                generateCode(module, args);
             }
 
             // 错误输出
@@ -101,6 +102,44 @@ public class Compiler {
                 errorWriter.write(error);
                 errorWriter.newLine();
             }
+        }
+    }
+
+    private static void generateCode(IrModule module, String[] args) throws Exception {
+        boolean optimize = true;
+        String prefix = null;
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].equals("--no-opt")) {
+                optimize = false;
+            } else if (args[i].equals("--export") && i + 1 < args.length) {
+                prefix = args[++i];
+            } else {
+                throw new IllegalArgumentException("用法：java Compiler [--no-opt] [--export testfile14学号姓名]");
+            }
+        }
+
+        // 优化器直接修改 IR，原始文本和未优化汇编要在修改之前取出。
+        String before = module.toString();
+        Files.writeString(Path.of("llvm_ir_before.txt"), before, StandardCharsets.UTF_8);
+        String baseline = null;
+        if (!optimize || prefix != null) {
+            baseline = new MipsGenerator().generate(module).toString();
+        }
+        String after = before;
+        String optimizedMips = null;
+        if (optimize || prefix != null) {
+            new IrOptimizer().optimize(module);
+            after = module.toString();
+            optimizedMips = new MipsGenerator(true).generate(module).toString();
+        }
+        Files.writeString(Path.of("llvm_ir.txt"), optimize ? after : before, StandardCharsets.UTF_8);
+        Files.writeString(Path.of("mips.txt"), optimize ? optimizedMips : baseline, StandardCharsets.UTF_8);
+
+        if (prefix != null) {
+            Files.writeString(Path.of(prefix + "_优化前中间代码.txt"), before, StandardCharsets.UTF_8);
+            Files.writeString(Path.of(prefix + "_优化后中间代码.txt"), after, StandardCharsets.UTF_8);
+            Files.writeString(Path.of(prefix + "_优化前目标代码.txt"), baseline, StandardCharsets.UTF_8);
+            Files.writeString(Path.of(prefix + "_优化后目标代码.txt"), optimizedMips, StandardCharsets.UTF_8);
         }
     }
 

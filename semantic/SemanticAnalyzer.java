@@ -1,13 +1,11 @@
 package semantic;
 
-import static lexer.TokenType.CHARCON;
-import static lexer.TokenType.INTCON;
+import static lexer.TokenType.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import parser.AstNode;
-import semantic.Symbol.Type;
 import lexer.*;
 
 public class SemanticAnalyzer {
